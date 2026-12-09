@@ -120,12 +120,14 @@ fonctionne **hors ligne** et se recharge automatiquement sur une nouvelle versio
 Les service workers exigent un contexte sécurisé : sans HTTPS, ils ne s'activent pas
 (HTTP sur IP LAN = « non sécurisé »).
 
-Le `docker-compose.yml` sert l'app en HTTP (8080) et en HTTPS (8443) avec le
+Par défaut, `docker-compose.yml` ne sert que le **HTTP (8080)** et démarre sans aucun
+certificat (installation neuve comprise). Pour activer aussi le **HTTPS (8443)** avec le
 certificat auto-signé du pi (`CN=pi4.home`, SAN incluant l'IP du pi, monté depuis
-`CERTS_DIR`, défaut `/home/rpi4/certs`) :
+`CERTS_DIR`, défaut `/home/rpi4/certs`), utiliser le fichier Compose optionnel :
 
 ```bash
-docker compose up -d --build
+docker compose up -d --build                                        # => http://192.168.1.108:8080
+docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
 # => http://192.168.1.108:8080  et  https://192.168.1.108:8443
 ```
 

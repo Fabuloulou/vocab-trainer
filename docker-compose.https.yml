@@ -1,0 +1,13 @@
+# Optionnel : active le HTTPS (8443) par-dessus la base HTTP.
+# Nécessite les certificats du pi dans ${CERTS_DIR:-/home/rpi4/certs}
+# (server.crt + server.key, CN=pi4.home, SAN incl. 192.168.1.108, *.pi4.home),
+# à approuver comme racine de confiance sur chaque appareil client.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+services:
+  vocab-trainer:
+    ports:
+      - "8443:443"    # HTTPS (service worker actif : hors ligne + mise à jour auto)
+    volumes:
+      - ${CERTS_DIR:-/home/rpi4/certs}:/etc/nginx/certs:ro
+      - ./nginx-https.conf:/etc/nginx/conf.d/https.conf:ro
