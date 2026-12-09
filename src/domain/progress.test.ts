@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dateKeyInParis, masteryPercent, pointsFor, recordSession, updateStreak, HISTORY_LIMIT } from './progress'
+import { dateKeyInParis, masteryPercent, masteryPercentForIds, pointsFor, recordSession, subListMasteryPercent, updateStreak, HISTORY_LIMIT } from './progress'
 import { emptyProgress } from './types'
 
 describe('streak sur jours calendaires Europe/Paris', () => {
@@ -52,5 +52,47 @@ describe('maîtrise par liste', () => {
     expect(masteryPercent(list, {})).toBe(0)
     expect(masteryPercent(list, { a: { box: 4, lastSeenAt: null }, b: { box: 4, lastSeenAt: null } })).toBe(100)
     expect(masteryPercent(list, { a: { box: 4, lastSeenAt: null }, b: { box: 1, lastSeenAt: null } })).toBe(50)
+  })
+})
+
+describe('maîtrise par sous-liste', () => {
+  const leitner = { a: { box: 4 as const, lastSeenAt: null }, b: { box: 2 as const, lastSeenAt: null }, c: { box: 1 as const, lastSeenAt: null } }
+
+  it('calcule le pourcentage sur les seuls items de la sous-liste', () => {
+    expect(subListMasteryPercent({ itemIds: ['a', 'b'] }, leitner)).toBe(Math.round(((4 - 1 + (2 - 1)) / (2 * 3)) * 100))
+    expect(subListMasteryPercent({ itemIds: ['c'] }, leitner)).toBe(0)
+    expect(subListMasteryPercent({ itemIds: [] }, leitner)).toBe(0)
+  })
+
+  it('masteryPercentForIds ignore les items absents du leitner (boîte 1 par défaut)', () => {
+    expect(masteryPercentForIds(['a', 'inconnu'], leitner)).toBe(50)
+  })
+})
+
+describe('historique : sélection et mode enregistrés', () => {
+  it('recordSession conserve selection, weakOnly et level', () => {
+    const selection = [{ listId: 'l1', listName: 'Anglais', subListId: 's1', subListName: 'Leçon 3' }]
+    const progress = recordSession(emptyProgress(), {
+      date: new Date(2025, 0, 1, 12).toISOString(),
+      mode: 'challenge',
+      score: 7,
+      total: 10,
+      pointsEarned: 105,
+      selection,
+      level: 2,
+    }, new Date(2025, 0, 1, 12))
+    expect(progress.history[0]).toMatchObject({ mode: 'challenge', selection, weakOnly: undefined, level: 2 })
+  })
+
+  it('recordSession accepte un historique existant sans sélection (rétrocompatibilité)', () => {
+    const progress = recordSession(emptyProgress(), {
+      date: new Date(2025, 0, 1, 12).toISOString(),
+      mode: 'classic',
+      score: 5,
+      total: 5,
+      pointsEarned: 50,
+    }, new Date(2025, 0, 1, 12))
+    expect(progress.history[0].selection).toBeUndefined()
+    expect(progress.history[0].level).toBeUndefined()
   })
 })

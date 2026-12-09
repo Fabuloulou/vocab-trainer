@@ -53,6 +53,13 @@ export type DifficultyLevel = 1 | 2 | 3
 
 export const DIFFICULTY_LEVELS: DifficultyLevel[] = [1, 2, 3]
 
+export interface SessionSelectionEntry {
+  listId: string
+  listName: string
+  subListId: string
+  subListName: string
+}
+
 export interface SessionRecord {
   id: string
   date: string
@@ -60,6 +67,9 @@ export interface SessionRecord {
   score: number
   total: number
   pointsEarned: number
+  selection?: SessionSelectionEntry[]
+  weakOnly?: boolean
+  level?: DifficultyLevel
 }
 
 export interface Streak {
