@@ -81,7 +81,8 @@ describe('historique : sélection et mode enregistrés', () => {
       selection,
       level: 2,
     }, new Date(2025, 0, 1, 12))
-    expect(progress.history[0]).toMatchObject({ mode: 'challenge', selection, weakOnly: undefined, level: 2 })
+    expect(progress.history[0]).toMatchObject({ mode: 'challenge', selection, level: 2 })
+    expect(progress.history[0].weakOnly).toBeUndefined()
   })
 
   it('recordSession accepte un historique existant sans sélection (rétrocompatibilité)', () => {
