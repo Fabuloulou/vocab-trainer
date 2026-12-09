@@ -1,6 +1,7 @@
 import { newId } from './ids'
 import { DEFAULT_PROFILE_EMOJI, emptyProgress, type AppState, type UserProfile, type WordList } from '../domain/types'
 import { SCHEMA_VERSION } from './migrations'
+import { defaultLists } from './defaultLists'
 
 function vocabList(name: string, subLists: [string, [string, string][]][]): WordList {
   const list: WordList = { id: newId('list'), name, type: 'vocab-en', isExample: true, items: {}, subLists: [], unclassifiedItemIds: [] }
@@ -110,7 +111,7 @@ export function createUserProfile(name: string, emoji: string): UserProfile {
     id: newId('profile'),
     name,
     emoji,
-    lists: exampleLists(),
+    lists: [...exampleLists(), ...defaultLists()],
     leitner: {},
     progress: emptyProgress(),
   }

@@ -52,6 +52,43 @@ be;was/were;been;être;Groupe 1
 
 L'export produit exactement ce format (par liste ou par sous-liste).
 
+## Listes par défaut (embarquées au build Docker)
+
+Le fichier `default-lists.json` à la racine du dépôt permet de précharger des listes disponibles
+sur **tous les profils** : chaque nouveau profil (et, via la migration de schéma v3, chaque profil
+existant) en reçoit une copie indépendante. Le fichier est embarqué dans l'image Docker au build
+(`COPY . .` + import JSON par Vite) : il suffit de le remplir puis de reconstruire l'image
+(`docker compose up -d --build`). Par défaut il est vide (`"lists": []`), aucun changement de
+comportement.
+
+Format :
+
+```json
+{
+  "lists": [
+    {
+      "name": "Anglais — animaux",
+      "type": "vocab-en",
+      "subLists": [
+        { "name": "Leçon 1", "items": [["un chat", "a cat"], ["un chien", "a dog"]] }
+      ]
+    },
+    {
+      "name": "Verbes de base",
+      "type": "verbs-en",
+      "subLists": [
+        { "name": "Groupe 1", "items": [["be", "was/were", "been", "être"]] }
+      ]
+    }
+  ]
+}
+```
+
+- `type` : `vocab-en`, `vocab-de` ou `verbs-en`.
+- Vocabulaire : chaque item est `[fr, traduction]` ; verbes : `[infinitif, prétérit, participe passé, fr]`.
+- Les entrées invalides sont ignorées. Les listes par défaut ne sont pas marquées « exemple » :
+  elles se suppriment individuellement depuis « Mes listes ».
+
 ## Fonctionnement
 
 - **Sessions** : coche une ou plusieurs sous-listes, regroupées par liste sur l'accueil (case « tout cocher » par liste), ou « Mes mots faibles » (boîtes Leitner 1-2). L'entraînement pioche uniquement les mots des sous-listes cochées.

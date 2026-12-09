@@ -109,7 +109,7 @@ describe('migrations de schéma', () => {
       },
     }
     const migrated = migrate(JSON.parse(JSON.stringify(v1)))
-    expect(migrated.version).toBe(2)
+    expect(migrated.version).toBe(SCHEMA_VERSION)
     expect(migrated.profiles).toHaveLength(1)
     const p = migrated.profiles[0]
     expect(p.name).toBe('Moi')
@@ -124,9 +124,40 @@ describe('migrations de schéma', () => {
     const lucas = createUserProfile('Lucas', '🦊')
     const withTwo: AppState = { ...state, profiles: [...state.profiles, lucas], activeProfileId: lucas.id }
     const migrated = migrate(JSON.parse(JSON.stringify(withTwo)))
-    expect(migrated.version).toBe(2)
+    expect(migrated.version).toBe(SCHEMA_VERSION)
     expect(migrated.profiles.map((p) => p.name)).toEqual(['Moi', 'Lucas'])
     expect(migrated.activeProfileId).toBe(lucas.id)
+  })
+
+  it('un état v2 → v3 : version courante, listes existantes conservées, profil actif conservé', () => {
+    const v2 = {
+      version: 2,
+      profiles: [
+        {
+          id: 'p1',
+          name: 'Moi',
+          emoji: '🙂',
+          lists: [
+            {
+              id: 'l1',
+              name: 'Ma liste',
+              type: 'vocab-en',
+              isExample: false,
+              items: { i1: { id: 'i1', fr: 'le chat', translation: 'a cat' } },
+              subLists: [{ id: 's1', name: 'Leçon 1', itemIds: ['i1'] }],
+              unclassifiedItemIds: [],
+            },
+          ],
+          leitner: {},
+          progress: emptyProgress(),
+        },
+      ],
+      activeProfileId: 'p1',
+    }
+    const migrated = migrate(JSON.parse(JSON.stringify(v2)))
+    expect(migrated.version).toBe(SCHEMA_VERSION)
+    expect(migrated.activeProfileId).toBe('p1')
+    expect(migrated.profiles[0].lists.map((l) => l.name)).toEqual(['Ma liste'])
   })
 
   it('un activeProfileId inconnu en v2 retombe sur le premier profil', () => {
