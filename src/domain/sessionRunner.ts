@@ -1,3 +1,4 @@
+import { fieldVerdicts } from './checkAnswer'
 import { challengeSeconds, type Exercise } from './sessionEngine'
 import type { SessionMode } from './types'
 
@@ -22,7 +23,16 @@ export interface RunnerState {
 }
 
 function toMistake(exercise: Exercise, input: string[]): Mistake {
-  return { itemId: exercise.itemId, prompt: exercise.prompt, labels: exercise.labels, expected: exercise.expected, input }
+  // On ne garde que les champs réellement faux (ex. verbes : 1 champ sur 4).
+  const verdicts = fieldVerdicts(input, exercise.expected)
+  const keep = (i: number) => !verdicts[i]
+  return {
+    itemId: exercise.itemId,
+    prompt: exercise.prompt,
+    labels: exercise.labels.filter((_, i) => keep(i)),
+    expected: exercise.expected.filter((_, i) => keep(i)),
+    input: exercise.expected.map((_, i) => input[i] ?? '').filter((_, i) => keep(i)),
+  }
 }
 
 export type RunnerAction =

@@ -77,7 +77,7 @@ export default function SessionPage() {
       }),
     }))
     navigate('/resultats', {
-      state: { score, total: runner.results.length, pointsEarned, mode, label: session?.label ?? '', mistakes: runner.mistakes },
+      state: { score, total: runner.results.length, pointsEarned, mode, label: session?.label ?? '', selection: session?.selection, weakOnly: session?.weakOnly, mistakes: runner.mistakes },
       replace: true,
     })
   }, [runner.finished, runner.results, runner.mistakes, mode, exercises.length, updateActive, navigate, session?.label, session?.selection, session?.weakOnly, session?.level])

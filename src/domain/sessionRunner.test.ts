@@ -132,6 +132,27 @@ describe('sessionRunner', () => {
     expect(s.mistakes).toHaveLength(1)
   })
 
+  it('verbe : une erreur n’enregistre que les champs réellement faux', () => {
+    const verb: Exercise = {
+      index: 0,
+      itemId: 'v1',
+      listId: 'l1',
+      listType: 'verbs-en',
+      kind: 'typing',
+      direction: 'fr-to-target',
+      prompt: 'mordre',
+      expected: ['bite', 'bit', 'bitten'],
+      labels: ['Infinitif (anglais)', 'Prétérit', 'Participe passé'],
+      given: null,
+      choices: null,
+    }
+    let s = createRunner([verb], 'classic')
+    s = runnerReducer([verb], s, { type: 'submit', ok: false, expected: verb.expected, input: ['bite', 'bit', 'bittenX'] })
+    expect(s.mistakes).toEqual([
+      { itemId: 'v1', prompt: 'mordre', labels: ['Participe passé'], expected: ['bitten'], input: ['bittenX'] },
+    ])
+  })
+
   it('dont-know et answer faux (flashcard) enregistrent aussi une erreur', () => {
     const exs = exercises(2)
     const flash = [{ ...exs[0], kind: 'flashcard' as const }]
@@ -146,7 +167,7 @@ describe('sessionRunner', () => {
     g = runnerReducer(flash2, g, { type: 'reveal' })
     g = runnerReducer(flash2, g, { type: 'answer', ok: false })
     expect(g.mistakes).toHaveLength(1)
-    expect(g.mistakes[0].input).toEqual([])
+    expect(g.mistakes[0].input).toEqual([''])
     g = runnerReducer(flash2, g, { type: 'answer', ok: true })
     expect(g.mistakes).toHaveLength(1)
   })
