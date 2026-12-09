@@ -1,5 +1,5 @@
 import { newId } from './ids'
-import { DEFAULT_PROFILE_EMOJI, emptyProgress, type AppState, type UserProfile, type WordList } from '../domain/types'
+import { emptyProgress, type AppState, type UserProfile, type WordList } from '../domain/types'
 import { SCHEMA_VERSION } from './migrations'
 import { defaultLists } from './defaultLists'
 
@@ -106,22 +106,26 @@ export function exampleLists(): WordList[] {
   return [en, de, verbs]
 }
 
-export function createUserProfile(name: string, emoji: string): UserProfile {
+// preloadListNames : noms des listes par défaut (default-lists.json) à précharger dans le
+// profil. Si omis, toutes les listes par défaut sont préchargées.
+export function createUserProfile(name: string, emoji: string, preloadListNames?: string[]): UserProfile {
+  const defaults = defaultLists().filter((l) => !preloadListNames || preloadListNames.includes(l.name))
   return {
     id: newId('profile'),
     name,
     emoji,
-    lists: [...exampleLists(), ...defaultLists()],
+    lists: [...exampleLists(), ...defaults],
     leitner: {},
     progress: emptyProgress(),
   }
 }
 
-export function seedState(): AppState {
-  const profile = createUserProfile('Moi', DEFAULT_PROFILE_EMOJI)
+// Premier lancement (ou après réinitialisation) : aucun profil, l'utilisateur en crée un
+// en choisissant éventuellement les listes par défaut à précharger.
+export function emptyState(): AppState {
   return {
     version: SCHEMA_VERSION,
-    profiles: [profile],
-    activeProfileId: profile.id,
+    profiles: [],
+    activeProfileId: null,
   }
 }

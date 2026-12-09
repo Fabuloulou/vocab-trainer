@@ -54,10 +54,13 @@ L'export produit exactement ce format (par liste ou par sous-liste).
 
 ## Listes par défaut (embarquées au build Docker)
 
-Le fichier `default-lists.json` à la racine du dépôt permet de précharger des listes disponibles
-sur **tous les profils** : chaque nouveau profil (et, via la migration de schéma v3, chaque profil
-existant) en reçoit une copie indépendante. Le fichier est embarqué dans l'image Docker au build
-(`COPY . .` + import JSON par Vite) : il suffit de le remplir puis de reconstruire l'image
+Le fichier `default-lists.json` à la racine du dépôt permet de précharger des listes **nommées
+explicitement**, proposées au choix à la **création d'un profil** (y compris au premier lancement,
+où l'app démarre sans profil) : chaque case cochée précharge une copie indépendante de la liste
+dans le nouveau profil. C'est utile pour embarquer plusieurs listes (ex. une par enfant) et
+laisser chacun choisir la sienne. Les profils existants (migration de schéma v3) reçoivent
+automatiquement toutes les listes par défaut. Le fichier est embarqué dans l'image Docker au
+build (`COPY . .` + import JSON par Vite) : il suffit de le remplir puis de reconstruire l'image
 (`docker compose up -d --build`). Par défaut il est vide (`"lists": []`), aucun changement de
 comportement.
 
@@ -85,6 +88,7 @@ Format :
 ```
 
 - `type` : `vocab-en`, `vocab-de` ou `verbs-en`.
+- `name` est obligatoire et sert de libellé dans la liste des choix à la création du profil.
 - Vocabulaire : chaque item est `[fr, traduction]` ; verbes : `[infinitif, prétérit, participe passé, fr]`.
 - Les entrées invalides sont ignorées. Les listes par défaut ne sont pas marquées « exemple » :
   elles se suppriment individuellement depuis « Mes listes ».

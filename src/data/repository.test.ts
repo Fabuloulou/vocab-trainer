@@ -1,36 +1,31 @@
 import { describe, expect, it } from 'vitest'
 import { LocalStorageRepository, memoryStorage, STORAGE_KEY } from './repository'
 import { migrate, SCHEMA_VERSION } from './migrations'
-import { createUserProfile, seedState } from './seed'
+import { createUserProfile, emptyState } from './seed'
 import { defaultLists } from './defaultLists'
 import { copyListContent } from './profiles'
 import { emptyProgress, type AppState, type UserProfile } from '../domain/types'
 
 describe('repository localStorage (couture 4, schéma v2 multi-profils)', () => {
-  it('état vide → un profil « Moi » actif avec les 3 listes exemple', () => {
+  it('état vide (premier lancement) → aucun profil, activeProfileId nul : l’app propose d’en créer un', () => {
     const repo = new LocalStorageRepository(memoryStorage())
     const state = repo.load()
     expect(state.version).toBe(SCHEMA_VERSION)
-    expect(state.profiles).toHaveLength(1)
-    expect(state.profiles[0].name).toBe('Moi')
-    expect(state.activeProfileId).toBe(state.profiles[0].id)
-    expect(state.profiles[0].lists).toHaveLength(3 + defaultLists().length)
-    const examples = state.profiles[0].lists.filter((l) => l.isExample)
-    expect(examples).toHaveLength(3)
-    expect(examples.map((l) => l.type).sort()).toEqual(['verbs-en', 'vocab-de', 'vocab-en'])
-    expect(state.profiles[0].lists.slice(3).map((l) => l.name)).toEqual(defaultLists().map((l) => l.name))
+    expect(state.profiles).toEqual([])
+    expect(state.activeProfileId).toBeNull()
   })
 
   it('save → load redonne un état identique (multi-profils)', () => {
     const storage = memoryStorage()
     const repo = new LocalStorageRepository(storage)
     const state = repo.load()
+    const moi = createUserProfile('Moi', '🙂')
     const lucas = createUserProfile('Lucas', '🦊')
     const modified: AppState = {
       ...state,
       profiles: [
         {
-          ...state.profiles[0],
+          ...moi,
           leitner: { abc: { box: 3, lastSeenAt: '2025-01-01T10:00:00.000Z' } },
           progress: { points: 40, streak: { lastDate: '2025-01-01', count: 2 }, history: [] },
         },
@@ -42,11 +37,11 @@ describe('repository localStorage (couture 4, schéma v2 multi-profils)', () => 
     expect(repo.load()).toEqual({ ...modified, version: SCHEMA_VERSION })
   })
 
-  it('JSON corrompu → retombe sur les données de démo', () => {
+  it('JSON corrompu → retombe sur un état vierge (aucun profil)', () => {
     const storage = memoryStorage()
     storage.setItem(STORAGE_KEY, '{pas du json')
     const repo = new LocalStorageRepository(storage)
-    expect(repo.load().profiles[0].lists).toHaveLength(3 + defaultLists().length)
+    expect(repo.load().profiles).toEqual([])
   })
 
   it('save() ne lève pas si setItem échoue (quota / stockage indisponible)', () => {
@@ -57,26 +52,60 @@ describe('repository localStorage (couture 4, schéma v2 multi-profils)', () => 
       },
     }
     const repo = new LocalStorageRepository(failingStorage)
-    const state = repo.load()
+    const moi = createUserProfile('Moi', '🙂')
+    const state: AppState = { ...emptyState(), profiles: [moi], activeProfileId: moi.id }
     const withPoints = {
       ...state,
       profiles: state.profiles.map((p) => ({ ...p, progress: { ...p.progress, points: 50 } })),
     }
     expect(() => repo.save(withPoints)).not.toThrow()
-    expect(repo.load().profiles[0].progress.points).toBe(0)
+    expect(repo.load().profiles).toEqual([])
   })
 
-  it('reset() repart d’un profil neuf avec les listes exemple', () => {
+  it('reset() vide le stockage → état vierge (création de profil avec choix des listes préchargées)', () => {
     const repo = new LocalStorageRepository(memoryStorage())
-    const seeded = seedState()
-    repo.save({
-      ...seeded,
-      profiles: [{ ...seeded.profiles[0], progress: { points: 999, streak: { lastDate: null, count: 0 }, history: [] } }],
-    })
+    const moi = createUserProfile('Moi', '🙂')
+    repo.save({ ...emptyState(), profiles: [{ ...moi, progress: { points: 999, streak: { lastDate: null, count: 0 }, history: [] } }], activeProfileId: moi.id })
     const fresh = repo.reset()
-    expect(fresh.profiles[0].progress.points).toBe(0)
-    expect(fresh.profiles[0].lists).toHaveLength(3 + defaultLists().length)
-    expect(fresh.activeProfileId).toBe(fresh.profiles[0].id)
+    expect(fresh.profiles).toEqual([])
+    expect(fresh.activeProfileId).toBeNull()
+    expect(repo.load().profiles).toEqual([])
+  })
+})
+
+describe('création de profil avec choix des listes préchargées', () => {
+  it('sans sélection → 3 listes exemple + toutes les listes par défaut embarquées', () => {
+    const p = createUserProfile('Moi', '🙂')
+    expect(p.lists).toHaveLength(3 + defaultLists().length)
+    expect(p.lists.filter((l) => l.isExample)).toHaveLength(3)
+    expect(p.lists.slice(3).map((l) => l.name)).toEqual(defaultLists().map((l) => l.name))
+  })
+
+  it('avec une sélection de noms → seules les listes par défaut nommées sont préchargées', () => {
+    const names = defaultLists().map((l) => l.name)
+    if (names.length === 0) return
+    const p = createUserProfile('Lucas', '🦊', [names[0]])
+    expect(p.lists).toHaveLength(4)
+    expect(p.lists[3].name).toBe(names[0])
+    expect(p.lists[3].isExample).toBe(false)
+  })
+
+  it('avec une sélection vide → aucune liste par défaut préchargée (3 exemples seulement)', () => {
+    const p = createUserProfile('Lola', '🐸', [])
+    expect(p.lists).toHaveLength(3)
+    expect(p.lists.every((l) => l.isExample)).toBe(true)
+  })
+
+  it('les listes préchargées ont des ids indépendants d’un profil à l’autre', () => {
+    const names = defaultLists().map((l) => l.name)
+    if (names.length === 0) return
+    const a = createUserProfile('Lucas', '🦊', names)
+    const b = createUserProfile('Lola', '🐸', names)
+    const la = a.lists.find((l) => l.name === names[0])
+    const lb = b.lists.find((l) => l.name === names[0])
+    expect(la?.id).not.toBe(lb?.id)
+    expect(Object.keys(la?.items ?? {})).toHaveLength(Object.keys(lb?.items ?? {}).length)
+    expect(Object.keys(la?.items ?? {})[0]).not.toBe(Object.keys(lb?.items ?? {})[0])
   })
 })
 
@@ -124,9 +153,9 @@ describe('migrations de schéma', () => {
   })
 
   it('un état v2 valide est normalisé sans perte et le profil actif est conservé', () => {
-    const state = seedState()
+    const moi = createUserProfile('Moi', '🙂')
     const lucas = createUserProfile('Lucas', '🦊')
-    const withTwo: AppState = { ...state, profiles: [...state.profiles, lucas], activeProfileId: lucas.id }
+    const withTwo: AppState = { ...emptyState(), profiles: [moi, lucas], activeProfileId: lucas.id }
     const migrated = migrate(JSON.parse(JSON.stringify(withTwo)))
     expect(migrated.version).toBe(SCHEMA_VERSION)
     expect(migrated.profiles.map((p) => p.name)).toEqual(['Moi', 'Lucas'])
@@ -179,7 +208,7 @@ describe('isolation et copie entre profils (couture 4)', () => {
     const storage = memoryStorage()
     const repo = new LocalStorageRepository(storage)
     const s0 = repo.load()
-    const moi = s0.profiles[0]
+    const moi = createUserProfile('Moi', '🙂')
     const lucas = createUserProfile('Lucas', '🦊')
     repo.save({ ...s0, profiles: [moi, lucas], activeProfileId: moi.id })
 
@@ -202,7 +231,7 @@ describe('isolation et copie entre profils (couture 4)', () => {
     const storage = memoryStorage()
     const repo = new LocalStorageRepository(storage)
     const s0 = repo.load()
-    const moi = s0.profiles[0]
+    const moi = createUserProfile('Moi', '🙂')
     const lucas = createUserProfile('Lucas', '🦊')
     repo.save({ ...s0, profiles: [moi, lucas], activeProfileId: lucas.id })
     repo.save({ ...repo.load(), profiles: [moi], activeProfileId: lucas.id })

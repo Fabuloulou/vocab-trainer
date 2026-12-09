@@ -1,6 +1,19 @@
 import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const defaultListNames: string[] = JSON.parse(readFileSync(join(here, '..', 'default-lists.json'), 'utf-8')).lists.map(
+  (l: { name: string }) => l.name,
+)
 
 async function pickFirstProfile(page: Page) {
+  if ((await page.locator('[data-testid^="pick-profile-"]').count()) === 0) {
+    // Premier lancement : aucun profil, on passe par l'écran de création.
+    await page.getByTestId('new-profile-name').fill('Moi')
+    await page.getByTestId('create-profile').click()
+  }
   await page.locator('[data-testid^="pick-profile-"]').first().click()
   await expect(page.getByTestId('nav-home')).toBeVisible()
 }
@@ -283,6 +296,27 @@ test('migration v1 → v2 : les données existantes partent dans le profil « Mo
   await expect(page.getByTestId('stat-streak')).toContainText('3')
 
   await page.getByTestId('nav-listes').click()
-  await expect(page.locator('[data-testid^="list-card-"]')).toHaveCount(1)
+  // 1 liste perso + les listes par défaut embarquées (migration v3)
+  await expect(page.locator('[data-testid^="list-card-"]')).toHaveCount(1 + defaultListNames.length)
   await expect(page.locator('[data-testid^="list-card-"]').first()).toContainText('Ma liste perso')
+})
+
+test('création d’un profil : choix des listes préchargées à embarquer', async ({ page }) => {
+  await page.getByTestId('nav-profiles').click()
+  await expect(page.getByTestId('default-lists-picker')).toBeVisible()
+  for (const name of defaultListNames) {
+    await expect(page.getByTestId(`default-list-${name}`)).toBeVisible()
+  }
+
+  await page.getByTestId('new-profile-name').fill('Lucas')
+  if (defaultListNames.length > 0) await page.getByTestId(`default-list-${defaultListNames[0]}`).check()
+  await page.getByTestId('create-profile').click()
+
+  await page.locator('[data-testid^="pick-profile-"]').nth(1).click()
+  await page.getByTestId('nav-listes').click()
+  // 3 listes d'exemple + la seule liste préchargée cochée
+  await expect(page.locator('[data-testid^="list-card-"]')).toHaveCount(3 + Math.min(1, defaultListNames.length))
+  if (defaultListNames.length > 0) {
+    await expect(page.locator('[data-testid^="list-card-"]').nth(3)).toContainText(defaultListNames[0])
+  }
 })
