@@ -59,11 +59,19 @@ export function recordSession(
   }
 }
 
-export function masteryPercent(list: { items: Record<string, unknown>; unclassifiedItemIds: string[]; subLists: { itemIds: string[] }[] }, leitner: Record<string, LeitnerState>): number {
-  const ids = [...list.unclassifiedItemIds, ...list.subLists.flatMap((s) => s.itemIds)]
+export function masteryPercentForIds(ids: string[], leitner: Record<string, LeitnerState>): number {
   if (ids.length === 0) return 0
   const total = ids.reduce((acc, id) => acc + ((leitner[id]?.box ?? 1) - 1), 0)
   return Math.round((total / (ids.length * 3)) * 100)
+}
+
+export function subListMasteryPercent(subList: { itemIds: string[] }, leitner: Record<string, LeitnerState>): number {
+  return masteryPercentForIds(subList.itemIds, leitner)
+}
+
+export function masteryPercent(list: { items: Record<string, unknown>; unclassifiedItemIds: string[]; subLists: { itemIds: string[] }[] }, leitner: Record<string, LeitnerState>): number {
+  const ids = [...list.unclassifiedItemIds, ...list.subLists.flatMap((s) => s.itemIds)]
+  return masteryPercentForIds(ids, leitner)
 }
 
 export function globalMastery(state: { lists: WordList[]; leitner: Record<string, LeitnerState> }): number {

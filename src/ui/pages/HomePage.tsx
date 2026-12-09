@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { hasWeakItems } from '../../domain/leitner'
 import { buildSession, type SelectedSubList } from '../../domain/sessionEngine'
-import { DIFFICULTY_LEVELS, UNCLASSIFIED_ID, type DifficultyLevel, type SessionMode } from '../../domain/types'
+import { DIFFICULTY_LEVELS, UNCLASSIFIED_ID, type DifficultyLevel, type SessionMode, type SessionSelectionEntry } from '../../domain/types'
 import { globalMastery } from '../../domain/progress'
 import { useApp } from '../state/AppContext'
 import { TYPE_BADGES } from '../listTypeLabels'
@@ -90,7 +90,17 @@ export default function HomePage() {
     })
     if (exercises.length === 0) return
     const label = weak ? 'Mes mots faibles' : selection.map((s) => s.subListId).join(',')
-    navigate('/session', { state: { exercises, mode, label, level } })
+    const selectionEntries: SessionSelectionEntry[] = selection.map((sel) => {
+      const list = activeProfile.lists.find((l) => l.id === sel.listId)
+      const sub = list?.subLists.find((s) => s.id === sel.subListId)
+      return {
+        listId: sel.listId,
+        listName: list?.name ?? sel.listId,
+        subListId: sel.subListId,
+        subListName: sub?.name ?? (sel.subListId === UNCLASSIFIED_ID ? 'Non classés' : sel.subListId),
+      }
+    })
+    navigate('/session', { state: { exercises, mode, label, level, selection: selectionEntries, weakOnly: weak } })
   }
 
   const startSelected = () => {

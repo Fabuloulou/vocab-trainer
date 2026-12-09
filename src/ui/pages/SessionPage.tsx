@@ -4,7 +4,7 @@ import { checkAnswer, fieldVerdicts } from '../../domain/checkAnswer'
 import { applyResultToState, pointsFor, recordSession } from '../../domain/progress'
 import type { Exercise } from '../../domain/sessionEngine'
 import { createRunner, runnerReducer, type RunnerPhase } from '../../domain/sessionRunner'
-import type { DifficultyLevel, SessionMode } from '../../domain/types'
+import type { DifficultyLevel, SessionMode, SessionSelectionEntry } from '../../domain/types'
 import { useApp } from '../state/AppContext'
 
 interface SessionLocationState {
@@ -12,6 +12,8 @@ interface SessionLocationState {
   mode: SessionMode
   label: string
   level?: DifficultyLevel
+  selection?: SessionSelectionEntry[]
+  weakOnly?: boolean
 }
 
 export default function SessionPage() {
@@ -69,13 +71,16 @@ export default function SessionPage() {
         score,
         total: runner.results.length,
         pointsEarned,
+        selection: session?.selection,
+        weakOnly: session?.weakOnly,
+        level: session?.level,
       }),
     }))
     navigate('/resultats', {
       state: { score, total: runner.results.length, pointsEarned, mode, label: session?.label ?? '', mistakes: runner.mistakes },
       replace: true,
     })
-  }, [runner.finished, runner.results, runner.mistakes, mode, exercises.length, updateActive, navigate, session?.label])
+  }, [runner.finished, runner.results, runner.mistakes, mode, exercises.length, updateActive, navigate, session?.label, session?.selection, session?.weakOnly, session?.level])
 
   if (!session || !exercise) return null
 
