@@ -6,6 +6,7 @@ import ProfilesPage from './ui/pages/ProfilesPage'
 import SessionPage from './ui/pages/SessionPage'
 import ResultsPage from './ui/pages/ResultsPage'
 import StatsPage from './ui/pages/StatsPage'
+import PwaUpdater from './ui/PwaUpdater'
 import { useApp } from './ui/state/AppContext'
 
 function RequireProfile({ children }: { children: ReactNode }) {
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/profils" replace />} />
         </Routes>
       </main>
+      <PwaUpdater />
     </div>
   )
 }

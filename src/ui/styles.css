@@ -245,6 +245,21 @@ tr.row-error td { background: #fde3e4; color: var(--ko); }
   gap: 0.2rem 0.9rem;
 }
 
+.pwa-toast {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: #fff;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  font-size: 0.9rem;
+  font-weight: 600;
+  z-index: 10;
+}
+
 @media (min-width: 700px) {
   .app-main { padding: 1.5rem; }
   .app-title { font-size: 1.5rem; }
