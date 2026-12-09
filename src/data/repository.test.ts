@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { LocalStorageRepository, memoryStorage, STORAGE_KEY } from './repository'
 import { migrate, SCHEMA_VERSION } from './migrations'
 import { createUserProfile, seedState } from './seed'
+import { defaultLists } from './defaultLists'
 import { copyListContent } from './profiles'
 import { emptyProgress, type AppState, type UserProfile } from '../domain/types'
 
@@ -13,9 +14,11 @@ describe('repository localStorage (couture 4, schéma v2 multi-profils)', () => 
     expect(state.profiles).toHaveLength(1)
     expect(state.profiles[0].name).toBe('Moi')
     expect(state.activeProfileId).toBe(state.profiles[0].id)
-    expect(state.profiles[0].lists).toHaveLength(3)
-    expect(state.profiles[0].lists.every((l) => l.isExample)).toBe(true)
-    expect(state.profiles[0].lists.map((l) => l.type).sort()).toEqual(['verbs-en', 'vocab-de', 'vocab-en'])
+    expect(state.profiles[0].lists).toHaveLength(3 + defaultLists().length)
+    const examples = state.profiles[0].lists.filter((l) => l.isExample)
+    expect(examples).toHaveLength(3)
+    expect(examples.map((l) => l.type).sort()).toEqual(['verbs-en', 'vocab-de', 'vocab-en'])
+    expect(state.profiles[0].lists.slice(3).map((l) => l.name)).toEqual(defaultLists().map((l) => l.name))
   })
 
   it('save → load redonne un état identique (multi-profils)', () => {
@@ -43,7 +46,7 @@ describe('repository localStorage (couture 4, schéma v2 multi-profils)', () => 
     const storage = memoryStorage()
     storage.setItem(STORAGE_KEY, '{pas du json')
     const repo = new LocalStorageRepository(storage)
-    expect(repo.load().profiles[0].lists).toHaveLength(3)
+    expect(repo.load().profiles[0].lists).toHaveLength(3 + defaultLists().length)
   })
 
   it('save() ne lève pas si setItem échoue (quota / stockage indisponible)', () => {
@@ -72,7 +75,7 @@ describe('repository localStorage (couture 4, schéma v2 multi-profils)', () => 
     })
     const fresh = repo.reset()
     expect(fresh.profiles[0].progress.points).toBe(0)
-    expect(fresh.profiles[0].lists).toHaveLength(3)
+    expect(fresh.profiles[0].lists).toHaveLength(3 + defaultLists().length)
     expect(fresh.activeProfileId).toBe(fresh.profiles[0].id)
   })
 })
@@ -113,7 +116,8 @@ describe('migrations de schéma', () => {
     expect(migrated.profiles).toHaveLength(1)
     const p = migrated.profiles[0]
     expect(p.name).toBe('Moi')
-    expect(p.lists).toEqual(v1.lists)
+    expect(p.lists.slice(0, v1.lists.length)).toEqual(v1.lists)
+    expect(p.lists).toHaveLength(v1.lists.length + defaultLists().length)
     expect(p.leitner).toEqual(v1.leitner)
     expect(p.progress).toEqual(v1.profile)
     expect(migrated.activeProfileId).toBe(p.id)
@@ -157,7 +161,7 @@ describe('migrations de schéma', () => {
     const migrated = migrate(JSON.parse(JSON.stringify(v2)))
     expect(migrated.version).toBe(SCHEMA_VERSION)
     expect(migrated.activeProfileId).toBe('p1')
-    expect(migrated.profiles[0].lists.map((l) => l.name)).toEqual(['Ma liste'])
+    expect(migrated.profiles[0].lists.map((l) => l.name)).toEqual(['Ma liste', ...defaultLists().map((l) => l.name)])
   })
 
   it('un activeProfileId inconnu en v2 retombe sur le premier profil', () => {
@@ -191,7 +195,7 @@ describe('isolation et copie entre profils (couture 4)', () => {
     const final = repo.load()
     expect(final.profiles.find((p) => p.id === moi.id)?.progress.points).toBe(500)
     expect(final.profiles.find((p) => p.id === lucas.id)?.progress.points).toBe(0)
-    expect(final.profiles.find((p) => p.id === lucas.id)?.lists).toHaveLength(3)
+    expect(final.profiles.find((p) => p.id === lucas.id)?.lists).toHaveLength(3 + defaultLists().length)
   })
 
   it('suppression d’un profil : retiré du stockage, le profil actif retombe sur un profil restant', () => {

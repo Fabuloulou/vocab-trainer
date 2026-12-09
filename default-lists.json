@@ -1,3 +1,224 @@
 {
-  "lists": []
+  "lists": [
+    {
+      "name": "Verbes irréguliers",
+      "type": "verbs-en",
+      "subLists": [
+        {
+          "name": "be > bring",
+          "items": [
+            ["be", "was / were", "been", "être"],
+            ["beat", "beat", "beaten", "battre"],
+            ["become", "became", "become", "devenir"],
+            ["begin", "began", "begun", "commencer"],
+            ["bet", "bet", "bet", "parier"],
+            ["bite", "bit", "bitten", "mordre"],
+            ["bleed", "bled", "bled", "saigner"],
+            ["blow (blow one's nose)", "blew", "blown", "souffler (se moucher)"],
+            ["break", "broke", "broken", "casser"],
+            ["bring", "brought", "brought", "apporter"]
+          ]
+        },
+        {
+          "name": "build > do",
+          "items": [
+            ["do", "did", "done", "faire"],
+            ["cut", "cut", "cut", "couper"],
+            ["cost", "cost", "cost", "coûter"],
+            ["come", "came", "come", "venir"],
+            ["choose", "chose", "chosen", "choisir"],
+            ["catch", "caught", "caught", "attraper"],
+            ["buy", "bought", "bought", "acheter"],
+            ["burst (burst into)", "burst", "burst", "éclater (faire irruption)"],
+            ["burn", "burnt", "burnt", "brûler"],
+            ["build", "built", "built", "construire"]
+          ]
+        },
+        {
+          "name": "draw > fly",
+          "items": [
+            ["Draw", "drew", "drawn", "dessiner"],
+            ["drink", "drank", "drunk", "boire"],
+            ["drive", "drove", "driven", "conduire"],
+            ["eat", "ate", "eaten", "manger"],
+            ["fall", "fell", "fallen", "tomber"],
+            ["feed", "fed", "fed", "nourrir"],
+            ["feel", "felt", "felt", "se sentir, ressentir"],
+            ["fight", "fought", "fought", "se battre"],
+            ["find", "found", "found", "trouver"],
+            ["fly", "flew", "flown", "voler (dans les airs)"]
+          ]
+        },
+        {
+          "name": "forget > hit",
+          "items": [
+            ["forget", "forgot", "forgotten", "oublier"],
+            ["freeze", "froze", "frozen", "geler, se figer"],
+            ["get (get into)", "got", "got", "obtenir (monter dans)"],
+            ["give", "gave", "given", "donner"],
+            ["go", "went", "gone", "aller"],
+            ["grow", "grew", "grown", "grandir"],
+            ["have", "had", "had", "avoir"],
+            ["hear", "heard", "heard", "entendre"],
+            ["hide", "hid", "hidden", "cacher, se cacher"],
+            ["hit", "hit", "hit", "frapper"]
+          ]
+        },
+        {
+          "name": "hold > meet",
+          "items": [
+            ["hold", "held", "held", "Tenir"],
+            ["hurt", "hurt", "hurt", "hurt"],
+            ["keep (keep on)", "kept", "kept", "kept"],
+            ["know", "knew", "known", "savoir, connaître"],
+            ["learn", "learnt", "learnt", "apprendre"],
+            ["leave", "left", "left", "quitter, partir, laisser"],
+            ["lose", "lost", "lost", "perdre"],
+            ["make", "made", "made", "faire, fabriquer"],
+            ["mean", "meant", "meant", "vouloir dire"],
+            ["meet", "met", "met", "rencontrer"]
+          ]
+        },
+        {
+          "name": "pay > send",
+          "items": [
+            ["pay", "paid", "paid", "payer"],
+            ["put", "put", "put", "mettre"],
+            ["read", "read", "read", "lire"],
+            ["ride", "rode", "ridden", "aller à bicyclette, à cheval"],
+            ["ring", "rang", "rung", "sonner, téléphoner"],
+            ["run", "ran", "run", "courir"],
+            ["say", "said", "said", "dire"],
+            ["see", "saw", "seen", "voir"],
+            ["sell", "sold", "sold", "vendre"],
+            ["send", "sent", "sent", "envoyer"]
+          ]
+        },
+        {
+          "name": "shake > speak",
+          "items": [
+            ["set", "set", "set", "mettre, poser, placer"],
+            ["shake", "shook", "shaken", "trembler"],
+            ["shine", "shone", "shone", "briller"],
+            ["shoot", "shot", "shot", "tirer, marquer, tourner (film)"],
+            ["shut", "shut", "shut", "fermer"],
+            ["sing", "sang", "sung", "chanter"],
+            ["sit (down)", "sat", "sat", "s'asseoir"],
+            ["sleep", "slept", "slept", "dormir"],
+            ["smell", "smelt", "smelt", "sentir (odorat)"],
+            ["speak", "spoke", "spoken", "parler"]
+          ]
+        },
+        {
+          "name": "spend > throw",
+          "items": [
+            ["spend", "spent", "spent", "dépenser (de l'argent), passer (du temps)"],
+            ["stand", "stood", "stood", "se tenir debout"],
+            ["steal", "stole", "stolen", "voler, dérober"],
+            ["swim", "swam", "swum", "nager"],
+            ["take", "took", "taken", "prendre"],
+            ["teach", "taught", "taught", "enseigner, apprendre"],
+            ["tear", "tore", "torn", "déchirer"],
+            ["tell", "told", "told", "dire, raconter"],
+            ["think", "thought", "thought", "penser"],
+            ["throw", "threw", "thrown", "jeter, lancer"]
+          ]
+        },
+        {
+          "name": "understand > write",
+          "items": [
+            ["understand", "understood", "understood", "comprendre"],
+            ["wake up", "woke up", "woken up", "se réveiller"],
+            ["wear", "wore", "worn", "porter (vêtements)"],
+            ["win", "won", "won", "gagner"],
+            ["write", "wrote", "written", "écrire"]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vocabulaire Allemand",
+      "type": "vocab-de",
+      "subLists": [
+        {
+          "name": "maison",
+          "items": [
+            ["le téléviseur", "der Fernsehapparat"],
+            ["le canapé", "das Sofa"],
+            ["le lavabo", "das Waschbecken"],
+            ["la baignoire", "die Bad"],
+            ["l'appartement", "die Wohnung"],
+            ["la lettre d'amour", "der Liebesbrief"],
+            ["la cachette", "das Versteck"],
+            ["la porte", "die Tür"],
+            ["pas pratique", "unpraktisch"],
+            ["dans le", "in dem"],
+            ["qu'est-ce qui s'est passé", "was ist passiert"],
+            ["c'est trop simple", "das ist zu einfach"],
+            ["là, il ne cherchera jamais", "da sucht er nie"]
+          ]
+        },
+        {
+          "name": "grammaire",
+          "items": [
+            ["Ich", "Mein"],
+            ["du", "Dein"],
+            ["Er", "sein"],
+            ["Es", "Sein"],
+            ["Sie", "Ihr"],
+            ["Wir", "Unser"],
+            ["Ihr", "Euer"]
+          ]
+        },
+        {
+          "name": "verbes",
+          "items": [
+            ["ranger", "auf"],
+            ["se doucher", "duschen"],
+            ["cuisiner", "kochen"],
+            ["regarder la télé", "fern"],
+            ["se reposer", "sich aus"],
+            ["dormir", "schlafen"],
+            ["manger", "essen"],
+            ["boire", "trinken"],
+            ["jouer", "spielen"],
+            ["travailler", "arbeiten"],
+            ["apprendre", "lernen"],
+            ["travailler sur ordinateur", "am computer arbeiten"],
+            ["téléphoner", "telefonieren"],
+            ["jouer aux cartes", "karten spielen"],
+            ["trouver", "finden"],
+            ["être suspendu", "hängen"],
+            ["être couché", "liegen"],
+            ["être assis", "sitzen"],
+            ["être debout", "stehen"],
+            ["Proposer", "Vor/schlagen"],
+            ["Rire", "Lachen"],
+            ["Mentir", "Lügen"]
+          ]
+        },
+        {
+          "name": "allemand",
+          "items": [
+            ["Lieber", "De préférence"],
+            ["Immer", "Toujours"],
+            ["Oft", "Souvent"],
+            ["Manchmal", "Parfois"],
+            ["Nie", "Jamais"],
+            ["Kino", "Cinema"],
+            ["Das geheimnis", "Le secret"],
+            ["Humorvoll", "Plein d'humour"],
+            ["Jeden tag", "Tout les jours"],
+            ["Nachmittag", "L'après midi"],
+            ["Mit/komen", "Accompagner"],
+            ["Zuerst", "D'abord"],
+            ["Dann", "Ensuite"],
+            ["Einsam", "Seul"],
+            ["Gemein", "Méchant"],
+            ["Traurig", "Triste"]
+          ]
+        }
+      ]
+    }
+  ]
 }
