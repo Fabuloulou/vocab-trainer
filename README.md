@@ -77,12 +77,13 @@ fonctionne **hors ligne** et se recharge automatiquement sur une nouvelle versio
 Les service workers exigent un contexte sécurisé : sans HTTPS, ils ne s'activent pas
 (HTTP sur IP LAN = « non sécurisé »).
 
-Pour servir en HTTPS sur le réseau local avec le certificat auto-signé existant du pi
-(`CN=pi4.home`, SAN incluant l'IP du pi), lancer avec l'override :
+Le `docker-compose.yml` sert l'app en HTTP (8080) et en HTTPS (8443) avec le
+certificat auto-signé du pi (`CN=pi4.home`, SAN incluant l'IP du pi, monté depuis
+`CERTS_DIR`, défaut `/home/rpi4/certs`) :
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
-# => https://192.168.1.108:8443  (CERTS_DIR=/home/rpi4/certs par défaut)
+docker compose up -d --build
+# => http://192.168.1.108:8080  et  https://192.168.1.108:8443
 ```
 
 Installer `server.crt` comme racine de confiance sur chaque appareil client (macOS/iOS :
