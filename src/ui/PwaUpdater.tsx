@@ -17,10 +17,24 @@ export default function PwaUpdater() {
   const inSession = pathname === '/session'
 
   useEffect(() => {
-    if (needRefresh && !inSession) {
-      // updateServiceWorker(true) : skipWaiting + rechargement automatique
-      // de la page une fois le nouveau service worker actif.
-      void updateServiceWorker(true)
+    if (!needRefresh || inSession) return
+    // updateServiceWorker(true) : skipWaiting + rechargement au controllerchange.
+    // Fallback : si le rechargement interne ne se déclenche pas (le nouveau SW
+    // peut déjà contrôler la page avant l'écoute de controllerchange), on
+    // recharge nous-mêmes après un court délai pour ne jamais rester bloqué.
+    let cancelled = false
+    const onControllerChange = () => {
+      if (!cancelled) window.location.reload()
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', onControllerChange)
+    void updateServiceWorker(true)
+    const fallback = setTimeout(() => {
+      if (!cancelled) window.location.reload()
+    }, 2000)
+    return () => {
+      cancelled = true
+      clearTimeout(fallback)
+      navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange)
     }
   }, [needRefresh, inSession, updateServiceWorker])
 
