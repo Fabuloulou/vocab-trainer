@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PROFILE_EMOJIS } from '../../domain/types'
+import { defaultLists } from '../../data/defaultLists'
 import { useApp } from '../state/AppContext'
 
 export default function ProfilesPage() {
@@ -9,14 +10,26 @@ export default function ProfilesPage() {
   const [newName, setNewName] = useState('')
   const [newEmoji, setNewEmoji] = useState(PROFILE_EMOJIS[0])
   const [error, setError] = useState('')
+  const availableDefaults = defaultLists()
+  const [selectedDefaults, setSelectedDefaults] = useState<Set<string>>(new Set())
+
+  const toggleDefault = (name: string) => {
+    setSelectedDefaults((prev) => {
+      const next = new Set(prev)
+      if (next.has(name)) next.delete(name)
+      else next.add(name)
+      return next
+    })
+  }
 
   const onCreate = () => {
     if (!newName.trim()) {
       setError('Donne un nom au profil.')
       return
     }
-    createProfile(newName, newEmoji)
+    createProfile(newName, newEmoji, [...selectedDefaults])
     setNewName('')
+    setSelectedDefaults(new Set())
     setError('')
   }
 
@@ -106,13 +119,41 @@ export default function ProfilesPage() {
           </button>
         ))}
       </div>
+      {availableDefaults.length > 0 && (
+        <fieldset className="field" data-testid="default-lists-picker" style={{ marginTop: '0.8rem' }}>
+          <legend>Listes préchargées à ajouter</legend>
+          <p className="muted" style={{ marginTop: 0 }}>
+            Coche les listes embarquées dans l'app à précharger dans ce profil (ex. la liste de chaque enfant).
+          </p>
+          {availableDefaults.map((l) => {
+            const count = Object.keys(l.items).length
+            return (
+              <label key={l.name} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <input
+                  type="checkbox"
+                  data-testid={`default-list-${l.name}`}
+                  checked={selectedDefaults.has(l.name)}
+                  onChange={() => toggleDefault(l.name)}
+                />
+                <span>
+                  {l.name} <span className="muted">· {count} mot(s)</span>
+                </span>
+              </label>
+            )
+          })}
+        </fieldset>
+      )}
       {error && <p className="error-text" data-testid="profile-error">{error}</p>}
       <div className="btn-row" style={{ marginTop: '0.6rem' }}>
         <button type="button" className="btn" data-testid="create-profile" onClick={onCreate} disabled={!newName.trim()}>
           ➕ Créer le profil
         </button>
       </div>
-      <p className="muted">Un nouveau profil démarre avec les 3 listes d'exemple (supprimables depuis « Mes listes »).</p>
+      <p className="muted">
+        Un nouveau profil démarre avec les listes d'exemple (supprimables depuis « Mes listes »), plus les listes
+        préchargées cochées ci-dessus. Si au moins une liste préchargée est cochée, les exemples ne sont importés
+        que pour les catégories (anglais, allemand, verbes) non couvertes.
+      </p>
     </section>
   )
 }

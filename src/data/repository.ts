@@ -1,5 +1,5 @@
 import { migrate, SCHEMA_VERSION } from './migrations'
-import { seedState } from './seed'
+import { emptyState } from './seed'
 import type { AppState } from '../domain/types'
 
 export const STORAGE_KEY = 'vocab-trainer:state'
@@ -36,11 +36,11 @@ export class LocalStorageRepository implements Repository {
 
   load(): AppState {
     const raw = this.storage.getItem(this.key)
-    if (!raw) return seedState()
+    if (!raw) return emptyState()
     try {
       return migrate(JSON.parse(raw))
     } catch {
-      return seedState()
+      return emptyState()
     }
   }
 
@@ -54,6 +54,6 @@ export class LocalStorageRepository implements Repository {
 
   reset(): AppState {
     this.storage.removeItem(this.key)
-    return seedState()
+    return emptyState()
   }
 }

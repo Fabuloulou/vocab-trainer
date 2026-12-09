@@ -10,7 +10,7 @@ interface AppController {
   update: (fn: (state: AppState) => AppState) => void
   updateActive: (fn: (profile: UserProfile) => UserProfile) => void
   selectProfile: (id: string) => void
-  createProfile: (name: string, emoji: string) => UserProfile
+  createProfile: (name: string, emoji: string, preloadListNames?: string[]) => UserProfile
   renameProfile: (id: string, name: string) => void
   deleteProfile: (id: string) => void
   copyListToProfile: (listId: string, targetProfileId: string) => boolean
@@ -58,8 +58,8 @@ export function AppProvider({ repository, children }: { repository?: Repository;
   )
 
   const createProfile = useCallback(
-    (name: string, emoji: string) => {
-      const profile = createUserProfile(name.trim(), emoji)
+    (name: string, emoji: string, preloadListNames?: string[]) => {
+      const profile = createUserProfile(name.trim(), emoji, preloadListNames)
       update((s) => ({ ...s, profiles: [...s.profiles, profile] }))
       return profile
     },

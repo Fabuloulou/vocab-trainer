@@ -1,13 +1,13 @@
+# Base : HTTP uniquement (port 8080, pas de service worker).
+# Fonctionne sans aucun certificat — convient à une installation neuve.
+#
+# Pour activer aussi le HTTPS (port 8443, service worker actif), ajouter le
+# fichier optionnel :
+#   docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
 services:
   vocab-trainer:
     container_name: vocab-trainer
     build: .
     ports:
       - "8080:80"    # HTTP (pas de service worker)
-      - "8443:443"   # HTTPS (service worker actif : hors ligne + mise à jour auto)
-    volumes:
-      # Certificat auto-signé du pi (CN=pi4.home, SAN: 192.168.1.108, *.pi4.home)
-      # à approuver comme racine de confiance sur chaque appareil client.
-      - ${CERTS_DIR:-/home/rpi4/certs}:/etc/nginx/certs:ro
-      - ./nginx-https.conf:/etc/nginx/conf.d/https.conf:ro
     restart: unless-stopped

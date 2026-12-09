@@ -1,7 +1,8 @@
 import { newId } from './ids'
 import { DEFAULT_PROFILE_EMOJI, emptyProgress, type AppState, type UserProfile } from '../domain/types'
+import { defaultLists } from './defaultLists'
 
-export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSION = 3
 
 type RawState = Record<string, unknown>
 type WordListArray = UserProfile['lists']
@@ -54,9 +55,26 @@ const MIGRATIONS: Record<number, (state: RawState) => RawState> = {
     }
     return { version: 2, profiles: [profile], activeProfileId: id }
   },
+  2: (state) => {
+    // v3 : les listes par défaut embarquées (default-lists.json) sont ajoutées à chaque
+    // profil existant qui ne les a pas déjà (même nom de liste).
+    const s = asRecord(state)
+    const profiles = Array.isArray(s.profiles) ? s.profiles : []
+    return {
+      ...s,
+      version: 3,
+      profiles: profiles.map((p) => {
+        const prof = asRecord(p)
+        const lists = Array.isArray(prof.lists) ? prof.lists : []
+        const names = new Set(lists.map((l) => asRecord(l).name))
+        const toAdd = defaultLists().filter((l) => !names.has(l.name))
+        return { ...prof, lists: [...lists, ...toAdd] }
+      }),
+    }
+  },
 }
 
-function normalizeV2(state: RawState): AppState {
+function normalizeState(state: RawState): AppState {
   const s = asRecord(state)
   const profiles = Array.isArray(s.profiles) ? s.profiles.map(normalizeUserProfile) : []
   const activeProfileId =
@@ -67,7 +85,7 @@ function normalizeV2(state: RawState): AppState {
 }
 
 export function migrate(raw: unknown): AppState {
-  if (!raw || typeof raw !== 'object') return normalizeV2({ version: 0 })
+  if (!raw || typeof raw !== 'object') return normalizeState({ version: 0 })
   let state = raw as RawState
   let version = typeof state.version === 'number' ? state.version : 0
   while (version < SCHEMA_VERSION) {
@@ -76,5 +94,5 @@ export function migrate(raw: unknown): AppState {
     state = migration(state)
     version = typeof state.version === 'number' ? state.version : version + 1
   }
-  return normalizeV2(state)
+  return normalizeState(state)
 }

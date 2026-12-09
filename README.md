@@ -52,6 +52,49 @@ be;was/were;been;être;Groupe 1
 
 L'export produit exactement ce format (par liste ou par sous-liste).
 
+## Listes par défaut (embarquées au build Docker)
+
+Le fichier `default-lists.json` à la racine du dépôt permet de précharger des listes **nommées
+explicitement**, proposées au choix à la **création d'un profil** (y compris au premier lancement,
+où l'app démarre sans profil) : chaque case cochée précharge une copie indépendante de la liste
+dans le nouveau profil. C'est utile pour embarquer plusieurs listes (ex. une par enfant) et
+laisser chacun choisir la sienne. Si au moins une liste préchargée est cochée, les listes
+d'exemple ne sont importées que pour les catégories (anglais, allemand, verbes) non couvertes par
+les listes choisies. Les profils existants (migration de schéma v3) reçoivent automatiquement
+toutes les listes par défaut. Le fichier est embarqué dans l'image Docker au
+build (`COPY . .` + import JSON par Vite) : il suffit de le remplir puis de reconstruire l'image
+(`docker compose up -d --build`). Par défaut il est vide (`"lists": []`), aucun changement de
+comportement.
+
+Format :
+
+```json
+{
+  "lists": [
+    {
+      "name": "Anglais — animaux",
+      "type": "vocab-en",
+      "subLists": [
+        { "name": "Leçon 1", "items": [["un chat", "a cat"], ["un chien", "a dog"]] }
+      ]
+    },
+    {
+      "name": "Verbes de base",
+      "type": "verbs-en",
+      "subLists": [
+        { "name": "Groupe 1", "items": [["be", "was/were", "been", "être"]] }
+      ]
+    }
+  ]
+}
+```
+
+- `type` : `vocab-en`, `vocab-de` ou `verbs-en`.
+- `name` est obligatoire et sert de libellé dans la liste des choix à la création du profil.
+- Vocabulaire : chaque item est `[fr, traduction]` ; verbes : `[infinitif, prétérit, participe passé, fr]`.
+- Les entrées invalides sont ignorées. Les listes par défaut ne sont pas marquées « exemple » :
+  elles se suppriment individuellement depuis « Mes listes ».
+
 ## Fonctionnement
 
 - **Sessions** : coche une ou plusieurs sous-listes, regroupées par liste sur l'accueil (case « tout cocher » par liste), ou « Mes mots faibles » (boîtes Leitner 1-2). L'entraînement pioche uniquement les mots des sous-listes cochées.
@@ -77,12 +120,14 @@ fonctionne **hors ligne** et se recharge automatiquement sur une nouvelle versio
 Les service workers exigent un contexte sécurisé : sans HTTPS, ils ne s'activent pas
 (HTTP sur IP LAN = « non sécurisé »).
 
-Le `docker-compose.yml` sert l'app en HTTP (8080) et en HTTPS (8443) avec le
+Par défaut, `docker-compose.yml` ne sert que le **HTTP (8080)** et démarre sans aucun
+certificat (installation neuve comprise). Pour activer aussi le **HTTPS (8443)** avec le
 certificat auto-signé du pi (`CN=pi4.home`, SAN incluant l'IP du pi, monté depuis
-`CERTS_DIR`, défaut `/home/rpi4/certs`) :
+`CERTS_DIR`, défaut `/home/rpi4/certs`), utiliser le fichier Compose optionnel :
 
 ```bash
-docker compose up -d --build
+docker compose up -d --build                                        # => http://192.168.1.108:8080
+docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
 # => http://192.168.1.108:8080  et  https://192.168.1.108:8443
 ```
 

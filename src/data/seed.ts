@@ -1,6 +1,7 @@
 import { newId } from './ids'
-import { DEFAULT_PROFILE_EMOJI, emptyProgress, type AppState, type UserProfile, type WordList } from '../domain/types'
+import { emptyProgress, type AppState, type UserProfile, type WordList } from '../domain/types'
 import { SCHEMA_VERSION } from './migrations'
+import { defaultLists } from './defaultLists'
 
 function vocabList(name: string, subLists: [string, [string, string][]][]): WordList {
   const list: WordList = { id: newId('list'), name, type: 'vocab-en', isExample: true, items: {}, subLists: [], unclassifiedItemIds: [] }
@@ -105,22 +106,32 @@ export function exampleLists(): WordList[] {
   return [en, de, verbs]
 }
 
-export function createUserProfile(name: string, emoji: string): UserProfile {
+// preloadListNames : noms des listes par défaut (default-lists.json) à précharger dans le
+// profil. Si omis, toutes les listes par défaut sont préchargées. Si au moins une liste est
+// choisie, les listes d'exemple ne sont importées que pour les catégories (types) non couvertes.
+export function createUserProfile(name: string, emoji: string, preloadListNames?: string[]): UserProfile {
+  const defaults = defaultLists().filter((l) => !preloadListNames || preloadListNames.includes(l.name))
+  let examples = exampleLists()
+  if (preloadListNames && defaults.length > 0) {
+    const coveredTypes = new Set(defaults.map((l) => l.type))
+    examples = examples.filter((l) => !coveredTypes.has(l.type))
+  }
   return {
     id: newId('profile'),
     name,
     emoji,
-    lists: exampleLists(),
+    lists: [...examples, ...defaults],
     leitner: {},
     progress: emptyProgress(),
   }
 }
 
-export function seedState(): AppState {
-  const profile = createUserProfile('Moi', DEFAULT_PROFILE_EMOJI)
+// Premier lancement (ou après réinitialisation) : aucun profil, l'utilisateur en crée un
+// en choisissant éventuellement les listes par défaut à précharger.
+export function emptyState(): AppState {
   return {
     version: SCHEMA_VERSION,
-    profiles: [profile],
-    activeProfileId: profile.id,
+    profiles: [],
+    activeProfileId: null,
   }
 }
