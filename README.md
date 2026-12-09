@@ -70,6 +70,25 @@ L'export produit exactement ce format (par liste ou par sous-liste).
 - **Listes d'exemple** livrées au premier lancement et dans chaque nouveau profil, supprimables depuis « Mes listes ».
 - **Profils (v0.2.0)** : multi-profils locaux, sans compte. À l'ouverture, un écran de sélection permet de choisir un profil ou d'en créer un (nom obligatoire + emoji avatar), de le renommer ou de le supprimer (avec confirmation). Chaque profil a ses **données isolées** : listes, boîtes Leitner, points, streak, historique. Le bouton « Changer de profil » dans l'en-tête est indisponible en pleine session d'entraînement. Depuis « Mes listes », « Copier vers un autre profil » duplique une liste (contenu et sous-listes uniquement — les mots copiés repartent en boîte 1, aucune progression n'est copiée ; la copie n'est pas une liste d'exemple). Au premier lancement après la mise à jour, les données existantes (schéma v1) migrent automatiquement dans un profil « Moi » sans perte.
 
+## PWA — hors ligne et HTTPS (réseau local)
+
+L'app embarque un service worker (`vite-plugin-pwa`) : après la première visite, elle
+fonctionne **hors ligne** et se recharge automatiquement sur une nouvelle version.
+Les service workers exigent un contexte sécurisé : sans HTTPS, ils ne s'activent pas
+(HTTP sur IP LAN = « non sécurisé »).
+
+Pour servir en HTTPS sur le réseau local avec le certificat auto-signé existant du pi
+(`CN=pi4.home`, SAN incluant l'IP du pi), lancer avec l'override :
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+# => https://192.168.1.108:8443  (CERTS_DIR=/home/rpi4/certs par défaut)
+```
+
+Installer `server.crt` comme racine de confiance sur chaque appareil client (macOS/iOS :
+trousseau puis confiance totale) pour éviter l'avertissement « Non sécurisé » —
+obligatoire pour que le service worker s'active.
+
 ## Architecture
 
 ```
