@@ -3,5 +3,11 @@ services:
     container_name: vocab-trainer
     build: .
     ports:
-      - "8080:80"
+      - "8080:80"    # HTTP (pas de service worker)
+      - "8443:443"   # HTTPS (service worker actif : hors ligne + mise à jour auto)
+    volumes:
+      # Certificat auto-signé du pi (CN=pi4.home, SAN: 192.168.1.108, *.pi4.home)
+      # à approuver comme racine de confiance sur chaque appareil client.
+      - ${CERTS_DIR:-/home/rpi4/certs}:/etc/nginx/certs:ro
+      - ./nginx-https.conf:/etc/nginx/conf.d/https.conf:ro
     restart: unless-stopped
