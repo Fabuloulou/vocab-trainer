@@ -4,9 +4,10 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const defaultListNames: string[] = JSON.parse(readFileSync(join(here, '..', 'default-lists.json'), 'utf-8')).lists.map(
-  (l: { name: string }) => l.name,
-)
+const defaultListInfos: { name: string; type: string }[] = JSON.parse(
+  readFileSync(join(here, '..', 'default-lists.json'), 'utf-8'),
+).lists.map((l: { name: string; type: string }) => ({ name: l.name, type: l.type }))
+const defaultListNames = defaultListInfos.map((l) => l.name)
 
 async function pickFirstProfile(page: Page) {
   if ((await page.locator('[data-testid^="pick-profile-"]').count()) === 0) {
@@ -309,14 +310,18 @@ test('création d’un profil : choix des listes préchargées à embarquer', as
   }
 
   await page.getByTestId('new-profile-name').fill('Lucas')
-  if (defaultListNames.length > 0) await page.getByTestId(`default-list-${defaultListNames[0]}`).check()
+  if (defaultListInfos.length > 0) await page.getByTestId(`default-list-${defaultListInfos[0].name}`).check()
   await page.getByTestId('create-profile').click()
 
   await page.locator('[data-testid^="pick-profile-"]').nth(1).click()
   await page.getByTestId('nav-listes').click()
-  // 3 listes d'exemple + la seule liste préchargée cochée
-  await expect(page.locator('[data-testid^="list-card-"]')).toHaveCount(3 + Math.min(1, defaultListNames.length))
-  if (defaultListNames.length > 0) {
-    await expect(page.locator('[data-testid^="list-card-"]').nth(3)).toContainText(defaultListNames[0])
+  if (defaultListInfos.length > 0) {
+    // la liste cochée couvre sa catégorie : les exemples ne sont importés que pour les autres catégories
+    const coveredType = defaultListInfos[0].type
+    const expectedExamples = ['vocab-en', 'vocab-de', 'verbs-en'].filter((t) => t !== coveredType).length
+    await expect(page.locator('[data-testid^="list-card-"]')).toHaveCount(expectedExamples + 1)
+    await expect(page.locator('[data-testid^="list-card-"]').nth(expectedExamples)).toContainText(defaultListInfos[0].name)
+  } else {
+    await expect(page.locator('[data-testid^="list-card-"]')).toHaveCount(3)
   }
 })

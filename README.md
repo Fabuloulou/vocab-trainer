@@ -58,8 +58,10 @@ Le fichier `default-lists.json` à la racine du dépôt permet de précharger de
 explicitement**, proposées au choix à la **création d'un profil** (y compris au premier lancement,
 où l'app démarre sans profil) : chaque case cochée précharge une copie indépendante de la liste
 dans le nouveau profil. C'est utile pour embarquer plusieurs listes (ex. une par enfant) et
-laisser chacun choisir la sienne. Les profils existants (migration de schéma v3) reçoivent
-automatiquement toutes les listes par défaut. Le fichier est embarqué dans l'image Docker au
+laisser chacun choisir la sienne. Si au moins une liste préchargée est cochée, les listes
+d'exemple ne sont importées que pour les catégories (anglais, allemand, verbes) non couvertes par
+les listes choisies. Les profils existants (migration de schéma v3) reçoivent automatiquement
+toutes les listes par défaut. Le fichier est embarqué dans l'image Docker au
 build (`COPY . .` + import JSON par Vite) : il suffit de le remplir puis de reconstruire l'image
 (`docker compose up -d --build`). Par défaut il est vide (`"lists": []`), aucun changement de
 comportement.

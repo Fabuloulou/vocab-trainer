@@ -150,8 +150,9 @@ export default function ProfilesPage() {
         </button>
       </div>
       <p className="muted">
-        Un nouveau profil démarre avec les 3 listes d'exemple (supprimables depuis « Mes listes »), plus les listes
-        préchargées cochées ci-dessus.
+        Un nouveau profil démarre avec les listes d'exemple (supprimables depuis « Mes listes »), plus les listes
+        préchargées cochées ci-dessus. Si au moins une liste préchargée est cochée, les exemples ne sont importés
+        que pour les catégories (anglais, allemand, verbes) non couvertes.
       </p>
     </section>
   )

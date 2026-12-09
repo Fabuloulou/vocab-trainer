@@ -81,13 +81,31 @@ describe('création de profil avec choix des listes préchargées', () => {
     expect(p.lists.slice(3).map((l) => l.name)).toEqual(defaultLists().map((l) => l.name))
   })
 
-  it('avec une sélection de noms → seules les listes par défaut nommées sont préchargées', () => {
-    const names = defaultLists().map((l) => l.name)
-    if (names.length === 0) return
-    const p = createUserProfile('Lucas', '🦊', [names[0]])
-    expect(p.lists).toHaveLength(4)
-    expect(p.lists[3].name).toBe(names[0])
-    expect(p.lists[3].isExample).toBe(false)
+  it('avec une sélection de noms → seules les listes par défaut nommées sont préchargées, et les exemples ne couvrent que les catégories non couvertes', () => {
+    const defaults = defaultLists()
+    if (defaults.length === 0) return
+    const first = defaults[0]
+    const p = createUserProfile('Lucas', '🦊', [first.name])
+    // la liste choisie couvre son type : l'exemple de ce type n'est pas importé
+    const coveredTypes = new Set([first.type])
+    const exampleTypes: string[] = ['vocab-en', 'vocab-de', 'verbs-en']
+    const expectedExampleTypes = exampleTypes.filter((t) => !coveredTypes.has(t as never))
+    expect(p.lists).toHaveLength(expectedExampleTypes.length + 1)
+    expect(p.lists.filter((l) => l.isExample).map((l) => l.type).sort()).toEqual(expectedExampleTypes.sort())
+    const preloaded = p.lists.find((l) => l.name === first.name)
+    expect(preloaded?.isExample).toBe(false)
+    expect(preloaded?.type).toBe(first.type)
+  })
+
+  it('avec une sélection couvrant toutes les catégories → aucune liste exemple importée', () => {
+    const defaults = defaultLists()
+    const allTypes: string[] = ['vocab-en', 'vocab-de', 'verbs-en']
+    const covering = defaults.filter((d) => allTypes.includes(d.type)).map((d) => d.name)
+    const covered = new Set(defaults.filter((d) => covering.includes(d.name)).map((d) => d.type))
+    if (allTypes.some((t) => !covered.has(t as never))) return // couverture complète impossible avec le JSON embarqué
+    const p = createUserProfile('Lucas', '🦊', covering)
+    expect(p.lists.every((l) => !l.isExample)).toBe(true)
+    expect(p.lists.map((l) => l.name)).toEqual(covering)
   })
 
   it('avec une sélection vide → aucune liste par défaut préchargée (3 exemples seulement)', () => {
