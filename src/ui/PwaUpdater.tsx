@@ -17,7 +17,9 @@ export default function PwaUpdater() {
   const inSession = pathname === '/session'
 
   useEffect(() => {
-    if (!needRefresh || inSession) return
+    // En contexte non sécurisé (ex. HTTP sur IP LAN), navigator.serviceWorker
+    // est undefined : ne jamais y accéder sans guard pour éviter un crash React.
+    if (!needRefresh || inSession || !('serviceWorker' in navigator)) return
     // updateServiceWorker(true) : skipWaiting + rechargement au controllerchange.
     // Fallback : si le rechargement interne ne se déclenche pas (le nouveau SW
     // peut déjà contrôler la page avant l'écoute de controllerchange), on
