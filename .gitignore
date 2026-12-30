@@ -6,3 +6,6 @@ test-results/
 .DS_Store
 *.tsbuildinfo
 public/icon-*.png
+
+# Doc perso : cartographie de l'infra domestique (IP, services, secrets) — ne pas versionner
+ACCES-PI4.md

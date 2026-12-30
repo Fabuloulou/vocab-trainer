@@ -16,6 +16,12 @@ interface SessionLocationState {
   weakOnly?: boolean
 }
 
+const KIND_LABELS: Record<string, string> = {
+  flashcard: '🃏 Flashcard',
+  qcm: '✅ QCM',
+  typing: '⌨️ Saisie écrite',
+}
+
 export default function SessionPage() {
   const { updateActive } = useApp()
   const navigate = useNavigate()
@@ -125,6 +131,10 @@ export default function SessionPage() {
       dispatch({ type: 'submit', ok, expected: exercise.expected, input: [...typingInputs] })
     })
 
+  const directionLabel =
+    exercise.direction === 'fr-to-target' ? 'FR → langue' :
+    exercise.direction === 'target-to-fr' ? 'langue → FR' : null
+
   return (
     <section className={`card exercise-card ${shake ? 'shake' : ''}`} data-testid="exercise-card">
       <div className="btn-row" style={{ justifyContent: 'space-between' }}>
@@ -136,19 +146,18 @@ export default function SessionPage() {
       </div>
       <div className="progress"><div style={{ width: `${(runner.index / exercises.length) * 100}%` }} /></div>
 
-      <div className="muted">
-        {exercise.kind === 'flashcard' && 'Flashcard — teste ta mémoire'}
-        {exercise.kind === 'qcm' && 'QCM — choisis la bonne réponse'}
-        {exercise.kind === 'typing' && 'Saisie — écris la réponse'}
-        {exercise.direction === 'fr-to-target' && ' · FR → langue'}
-        {exercise.direction === 'target-to-fr' && ' · langue → FR'}
+      <div>
+        <span className="kind-badge" data-testid="kind-badge">
+          {KIND_LABELS[exercise.kind] ?? exercise.kind}
+        </span>
+        {directionLabel && <span className="direction-badge">{directionLabel}</span>}
       </div>
 
       <div className="exercise-prompt" data-testid="exercise-prompt">{exercise.prompt}</div>
 
       {exercise.kind === 'flashcard' && runner.phase === 'ask' && (
         <div className="btn-row" style={{ justifyContent: 'center' }}>
-          <button className="btn" data-testid="btn-reveal" onClick={() => dispatch({ type: 'reveal' })}>Voir la réponse</button>
+          <button className="btn" data-testid="btn-reveal" onClick={() => dispatch({ type: 'reveal' })}>👁 Voir la réponse</button>
           <button className="btn danger" data-testid="btn-dont-know" onClick={onDontKnow}>✘ Je ne sais pas</button>
         </div>
       )}
@@ -166,7 +175,7 @@ export default function SessionPage() {
       {exercise.kind === 'flashcard' && runner.phase === 'revealed' && (
         <div>
           <div className="exercise-answer" data-testid="flash-answer">{exercise.expected[0]}</div>
-          <div className="btn-row" style={{ justifyContent: 'center', marginTop: '0.8rem' }}>
+          <div className="btn-row" style={{ justifyContent: 'center', marginTop: 'var(--sp-4)' }}>
             <button className="btn ok" data-testid="btn-correct" onClick={() => onFlashAnswer(true)}>✔ J'avais bon</button>
             <button className="btn danger" data-testid="btn-wrong" onClick={() => onFlashAnswer(false)}>✘ J'avais faux</button>
           </div>

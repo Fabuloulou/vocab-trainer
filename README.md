@@ -25,8 +25,14 @@ Avant le premier lancement E2E : `npx playwright install chromium`
 ## Docker (Raspberry Pi 4 ou autre)
 
 ```bash
-docker compose up --build -d   # http://localhost:8080
+GIT_COMMIT=$(git rev-parse --short HEAD) docker compose up --build -d   # https://localhost:8443
 ```
+
+L'app n'est servie qu'en **HTTPS (port 8443)** : seul un contexte sécurisé active le
+service worker (hors ligne + mises à jour auto). Les certificats sont montés depuis
+`${CERTS_DIR:-/home/rpi4/certs}` (`server.crt` + `server.key`, ex. `CN=pi4.home` avec
+SAN incluant l'IP du pi). `GIT_COMMIT` est injecté au build et affiché dans l'onglet
+« À propos » de l'app.
 
 L'image est multi-architecture (buildx conseillée sur Pi 4 : `docker buildx build --platform linux/arm64 .`).
 
@@ -117,19 +123,19 @@ Format :
 
 L'app embarque un service worker (`vite-plugin-pwa`) : après la première visite, elle
 fonctionne **hors ligne** et se recharge automatiquement sur une nouvelle version.
-Les service workers exigent un contexte sécurisé : sans HTTPS, ils ne s'activent pas
-(HTTP sur IP LAN = « non sécurisé »).
+Les service workers exigent un contexte sécurisé : l'app n'est donc servie qu'en
+**HTTPS (8443)**, jamais en HTTP (HTTP sur IP LAN = « non sécurisé »).
 
-Par défaut, `docker-compose.yml` ne sert que le **HTTP (8080)** et démarre sans aucun
-certificat (installation neuve comprise). Pour activer aussi le **HTTPS (8443)** avec le
-certificat auto-signé du pi (`CN=pi4.home`, SAN incluant l'IP du pi, monté depuis
-`CERTS_DIR`, défaut `/home/rpi4/certs`), utiliser le fichier Compose optionnel :
+`docker-compose.yml` sert uniquement le **HTTPS (8443)** avec le certificat auto-signé
+du pi (`CN=pi4.home`, SAN incluant l'IP du pi, monté depuis `CERTS_DIR`, défaut
+`/home/rpi4/certs`) :
 
 ```bash
-docker compose up -d --build                                        # => http://192.168.1.108:8080
-docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
-# => http://192.168.1.108:8080  et  https://192.168.1.108:8443
+GIT_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build   # => https://192.168.1.108:8443
 ```
+
+L'onglet **« À propos »** affiche la version, le commit et la date de build servis, et
+propose un bouton pour recharger la dernière version depuis le serveur (purge des caches).
 
 Installer `server.crt` comme racine de confiance sur chaque appareil client (macOS/iOS :
 trousseau puis confiance totale) pour éviter l'avertissement « Non sécurisé » —

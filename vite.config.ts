@@ -1,9 +1,20 @@
 /// <reference types="vitest/config" />
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
+
 export default defineConfig({
+  define: {
+    // Injectés au build : visibles dans l'onglet « À propos » pour vérifier
+    // que la dernière version est bien chargée. GIT_COMMIT est passé en build
+    // arg (voir Dockerfile / docker-compose.yml) car .git est exclu du contexte.
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+    __GIT_COMMIT__: JSON.stringify(process.env.GIT_COMMIT ?? 'inconnu'),
+  },
   plugins: [
     react(),
     VitePWA({
