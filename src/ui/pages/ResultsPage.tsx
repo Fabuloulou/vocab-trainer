@@ -63,16 +63,19 @@ export default function ResultsPage() {
     <>
       <section className="card" style={{ textAlign: 'center' }} data-testid="results-card">
         <h2>Session terminée ! 🎉</h2>
-        <p className="exercise-prompt" data-testid="results-score">{score} / {total} bonnes réponses ({pct} %)</p>
+        <p className="score-ring" data-testid="results-score">{score} / {total} <span className="muted" style={{ fontSize: 'var(--fs-lg)', fontWeight: 600 }}>({pct} %)</span></p>
+        <div className="progress" style={{ maxWidth: '320px', margin: 'var(--sp-4) auto' }}>
+          <div style={{ width: `${pct}%` }} />
+        </div>
         <p data-testid="results-points">⭐ +{pointsEarned} points {mode === 'challenge' ? '(mode défi ⏱)' : ''}</p>
         <p className="muted">Streak actuel : 🔥 {activeProfile.progress.streak.count} jour(s) · Total : ⭐ {activeProfile.progress.points} points</p>
-        <div className="btn-row" style={{ justifyContent: 'center', marginTop: '1rem' }}>
+        <div className="btn-row" style={{ justifyContent: 'center', marginTop: 'var(--sp-4)' }}>
           <button className="btn accent" data-testid="results-share" onClick={onShare}>📤 Partager le bilan</button>
-          <Link className="btn" data-testid="results-home" to="/accueil">Retour à l'accueil</Link>
-          <Link className="btn secondary" data-testid="results-stats" to="/stats">Voir mes stats</Link>
+          <Link className="btn" data-testid="results-home" to="/accueil">🏠 Retour à l'accueil</Link>
+          <Link className="btn secondary" data-testid="results-stats" to="/stats">📊 Voir mes stats</Link>
         </div>
         {shareState !== 'idle' && (
-          <p className="muted" data-testid="share-feedback" style={{ marginTop: '.5rem' }}>
+          <p className="muted" data-testid="share-feedback" style={{ marginTop: 'var(--sp-2)' }}>
             {shareState === 'error' ? '❌ Partage impossible' : shareMessage[shareState]}
           </p>
         )}

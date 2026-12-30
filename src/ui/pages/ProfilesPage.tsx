@@ -46,7 +46,9 @@ export default function ProfilesPage() {
 
   return (
     <section className="card" data-testid="profiles-page">
-      <h2>Qui es-tu ?</h2>
+      <div className="section-head">
+        <h2>👋 Qui es-tu ?</h2>
+      </div>
       <p className="muted">
         Chaque profil a ses propres listes et sa progression, isolées des autres profils de l'appareil.
       </p>
@@ -59,9 +61,9 @@ export default function ProfilesPage() {
             data-testid={`profile-card-${p.id}`}
           >
             <button type="button" className="profile-pick" data-testid={`pick-profile-${p.id}`} onClick={() => onPick(p.id)}>
-              <span className="profile-emoji">{p.emoji}</span>
+              <span className="profile-emoji" aria-hidden="true">{p.emoji}</span>
               <strong>{p.name}</strong>
-              {activeProfile?.id === p.id && <span className="muted">profil actif</span>}
+              {activeProfile?.id === p.id && <span className="type-badge">✓ profil actif</span>}
             </button>
             <div className="muted profile-stats" data-testid={`profile-stats-${p.id}`}>
               ⭐ {p.progress.points} pts · 🔥 {p.progress.streak.count} j · {p.lists.length} liste(s)
@@ -91,9 +93,15 @@ export default function ProfilesPage() {
           </div>
         ))}
       </div>
-      {state.profiles.length === 0 && <p className="muted">Aucun profil pour le moment.</p>}
+      {state.profiles.length === 0 && (
+        <div className="empty-state">
+          <span className="empty-icon" aria-hidden="true">🌱</span>
+          <p className="empty-title">Aucun profil pour le moment</p>
+          <p>Crée ton premier profil ci-dessous pour commencer.</p>
+        </div>
+      )}
 
-      <h3 style={{ marginTop: '1.2rem' }}>+ Nouveau profil</h3>
+      <h3 style={{ marginTop: 'var(--sp-5)' }}>➕ Nouveau profil</h3>
       <label className="field">
         Nom du profil
         <input
@@ -105,7 +113,7 @@ export default function ProfilesPage() {
           onChange={(e) => setNewName(e.target.value)}
         />
       </label>
-      <div className="emoji-row" data-testid="emoji-picker">
+      <div className="emoji-row" data-testid="emoji-picker" role="radiogroup" aria-label="Choisir un avatar">
         {PROFILE_EMOJIS.map((e) => (
           <button
             key={e}
@@ -113,6 +121,7 @@ export default function ProfilesPage() {
             className={`emoji-btn${newEmoji === e ? ' selected' : ''}`}
             data-testid={`emoji-${e}`}
             aria-label={`avatar ${e}`}
+            aria-pressed={newEmoji === e}
             onClick={() => setNewEmoji(e)}
           >
             {e}
@@ -120,7 +129,7 @@ export default function ProfilesPage() {
         ))}
       </div>
       {availableDefaults.length > 0 && (
-        <fieldset className="field" data-testid="default-lists-picker" style={{ marginTop: '0.8rem' }}>
+        <fieldset className="field" data-testid="default-lists-picker" style={{ marginTop: 'var(--sp-4)' }}>
           <legend>Listes préchargées à ajouter</legend>
           <p className="muted" style={{ marginTop: 0 }}>
             Coche les listes embarquées dans l'app à précharger dans ce profil (ex. la liste de chaque enfant).
@@ -128,7 +137,7 @@ export default function ProfilesPage() {
           {availableDefaults.map((l) => {
             const count = Object.keys(l.items).length
             return (
-              <label key={l.name} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+              <label key={l.name} className="check-row">
                 <input
                   type="checkbox"
                   data-testid={`default-list-${l.name}`}
@@ -144,12 +153,12 @@ export default function ProfilesPage() {
         </fieldset>
       )}
       {error && <p className="error-text" data-testid="profile-error">{error}</p>}
-      <div className="btn-row" style={{ marginTop: '0.6rem' }}>
+      <div className="btn-row" style={{ marginTop: 'var(--sp-3)' }}>
         <button type="button" className="btn" data-testid="create-profile" onClick={onCreate} disabled={!newName.trim()}>
           ➕ Créer le profil
         </button>
       </div>
-      <p className="muted">
+      <p className="muted" style={{ fontSize: 'var(--fs-sm)' }}>
         Un nouveau profil démarre avec les listes d'exemple (supprimables depuis « Mes listes »), plus les listes
         préchargées cochées ci-dessus. Si au moins une liste préchargée est cochée, les exemples ne sont importés
         que pour les catégories (anglais, allemand, verbes) non couvertes.
