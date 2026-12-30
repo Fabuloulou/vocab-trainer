@@ -127,10 +127,12 @@ export default function HomePage() {
   )
 
   // Le niveau de difficulté ne s'applique qu'au vocabulaire : les verbes
-  // irréguliers sont toujours travaillés en saisie écrite.
+  // irréguliers sont toujours travaillés en saisie écrite. On se base sur les
+  // listes effectivement affichées (au moins un mot) : une liste de
+  // vocabulaire vide ne rend pas le sélecteur applicable.
   const hasVocabLists = useMemo(
-    () => (activeProfile ? activeProfile.lists.some((list) => !isVerbList(list.type)) : false),
-    [activeProfile],
+    () => groups.some((g) => !isVerbList(g.list.type) && g.total > 0),
+    [groups],
   )
   const selectionHasVocab = useMemo(() => {
     if (!activeProfile) return false
@@ -251,7 +253,7 @@ export default function HomePage() {
                 <span className="muted" style={{ fontSize: 'var(--fs-sm)' }}>
                   💡 {selectionOnlyVerbs
                     ? 'Seules des listes de verbes irréguliers sont sélectionnées : ils se répondent toujours à l\'écrit, le niveau ne s\'applique qu\'au vocabulaire.'
-                    : 'Ce profil ne contient que des verbes irréguliers : ils se répondent toujours à l\'écrit, le niveau ne s\'applique qu\'au vocabulaire.'}
+                    : 'Ce profil ne contient aucun vocabulaire entraînable : les verbes irréguliers se répondent toujours à l\'écrit, le niveau ne s\'applique qu\'au vocabulaire.'}
                 </span>
               </div>
             )}
