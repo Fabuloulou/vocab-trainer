@@ -21,6 +21,12 @@ const LEVEL_LABELS: Record<DifficultyLevel, string> = {
   3: 'Niveau 3 — Saisie écrite',
 }
 
+const LEVEL_SHORT: Record<DifficultyLevel, string> = {
+  1: 'Flashcard',
+  2: 'QCM',
+  3: 'Saisie écrite',
+}
+
 export default function HomePage() {
   const { activeProfile } = useApp()
   const navigate = useNavigate()
@@ -140,10 +146,21 @@ export default function HomePage() {
       </div>
 
       <section className="card">
-        <h2>Lancer un entraînement</h2>
+        <div className="section-head">
+          <h2>🚀 Lancer un entraînement</h2>
+          {selected.size > 0 && (
+            <span className="type-badge" data-testid="selected-count">
+              {selected.size} sous-liste{selected.size > 1 ? 's' : ''} sélectionnée{selected.size > 1 ? 's' : ''}
+            </span>
+          )}
+        </div>
         <p className="muted">Coche une ou plusieurs sous-listes ; l'entraînement piochera uniquement leurs mots.</p>
         {groups.length === 0 ? (
-          <p className="muted">Aucune liste pour le moment. Va dans « Mes listes » pour importer du vocabulaire.</p>
+          <div className="empty-state" data-testid="empty-lists">
+            <span className="empty-icon" aria-hidden="true">📭</span>
+            <p className="empty-title">Aucune liste pour le moment</p>
+            <p>Va dans « Mes listes » pour importer du vocabulaire et commencer à t'entraîner.</p>
+          </div>
         ) : (
           <>
             {groups.map((group) => {
@@ -159,7 +176,8 @@ export default function HomePage() {
                         onChange={(e) => toggleAll(group.list.id, e.target.checked)}
                       />
                       <strong>{group.list.name}</strong>
-                      <span className="muted">· {TYPE_BADGES[group.list.type]} · {group.total} mot(s)</span>
+                      <span className="type-badge">{TYPE_BADGES[group.list.type]}</span>
+                      <span className="muted">· {group.total} mot(s)</span>
                     </label>
                   </legend>
                   {group.rows.map((row) => (
@@ -177,7 +195,7 @@ export default function HomePage() {
               )
             })}
             <div className="level-picker" role="radiogroup" aria-label="Niveau de difficulté" data-testid="level-picker">
-              <span className="muted">Niveau de difficulté (vocabulaire FR→EN / FR→DE) :</span>
+              <span className="muted" style={{ fontWeight: 700 }}>Niveau de difficulté (vocabulaire FR→EN / FR→DE) :</span>
               {DIFFICULTY_LEVELS.map((lv) => (
                 <label className="check-row" key={lv}>
                   <input
@@ -187,12 +205,12 @@ export default function HomePage() {
                     checked={level === lv}
                     onChange={() => setLevel(lv)}
                   />
-                  <span>{LEVEL_LABELS[lv]}</span>
+                  <span><strong>{LEVEL_SHORT[lv]}</strong> — {LEVEL_LABELS[lv].split('— ')[1]}</span>
                 </label>
               ))}
-              <span className="muted">Les verbes irréguliers se répondent toujours à l'écrit.</span>
+              <span className="muted" style={{ fontSize: 'var(--fs-sm)' }}>💡 Les verbes irréguliers se répondent toujours à l'écrit.</span>
             </div>
-            <div className="btn-row" style={{ marginTop: '0.8rem' }}>
+            <div className="btn-row" style={{ marginTop: 'var(--sp-4)' }}>
               <button className="btn" data-testid="start-session" onClick={startSelected} disabled={selected.size === 0}>
                 ▶ Lancer la session
               </button>
@@ -200,7 +218,7 @@ export default function HomePage() {
                 🎯 Mes mots faibles
               </button>
             </div>
-            <label className="check-row" style={{ marginTop: '0.6rem' }}>
+            <label className="check-row" style={{ marginTop: 'var(--sp-3)' }}>
               <input
                 type="checkbox"
                 data-testid="challenge-mode"
