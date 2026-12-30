@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { hasWeakItems } from '../../domain/leitner'
 import { buildSession, type SelectedSubList } from '../../domain/sessionEngine'
-import { DIFFICULTY_LEVELS, UNCLASSIFIED_ID, type DifficultyLevel, type SessionMode, type SessionSelectionEntry } from '../../domain/types'
+import { DIFFICULTY_LEVELS, UNCLASSIFIED_ID, isVerbList, type DifficultyLevel, type SessionMode, type SessionSelectionEntry } from '../../domain/types'
 import { globalMastery } from '../../domain/progress'
 import { useApp } from '../state/AppContext'
 import { TYPE_BADGES } from '../listTypeLabels'
@@ -126,6 +126,36 @@ export default function HomePage() {
     [activeProfile],
   )
 
+  // Le niveau de difficulté ne s'applique qu'au vocabulaire : les verbes
+  // irréguliers sont toujours travaillés en saisie écrite. On se base sur les
+  // listes effectivement affichées (au moins un mot) : une liste de
+  // vocabulaire vide ne rend pas le sélecteur applicable.
+  const hasVocabLists = useMemo(
+    () => groups.some((g) => !isVerbList(g.list.type) && g.total > 0),
+    [groups],
+  )
+  const selectionHasVocab = useMemo(() => {
+    if (!activeProfile) return false
+    for (const key of selected) {
+      const [listId] = key.split('/')
+      const list = activeProfile.lists.find((l) => l.id === listId)
+      if (list && !isVerbList(list.type)) return true
+    }
+    return false
+  }, [selected, activeProfile])
+  const selectionHasVerbs = useMemo(() => {
+    if (!activeProfile) return false
+    for (const key of selected) {
+      const [listId] = key.split('/')
+      const list = activeProfile.lists.find((l) => l.id === listId)
+      if (list && isVerbList(list.type)) return true
+    }
+    return false
+  }, [selected, activeProfile])
+  // Le sélecteur n'a d'effet que s'il reste du vocabulaire à entraîner.
+  const levelApplies = hasVocabLists && (selected.size === 0 || selectionHasVocab)
+  const selectionOnlyVerbs = selected.size > 0 && !selectionHasVocab
+
   if (!activeProfile) return null
 
   return (
@@ -194,22 +224,39 @@ export default function HomePage() {
                 </fieldset>
               )
             })}
-            <div className="level-picker" role="radiogroup" aria-label="Niveau de difficulté" data-testid="level-picker">
-              <span className="muted" style={{ fontWeight: 700 }}>Niveau de difficulté (vocabulaire FR→EN / FR→DE) :</span>
-              {DIFFICULTY_LEVELS.map((lv) => (
-                <label className="check-row" key={lv}>
-                  <input
-                    type="radio"
-                    name="difficulty-level"
-                    data-testid={`level-${lv}`}
-                    checked={level === lv}
-                    onChange={() => setLevel(lv)}
-                  />
-                  <span><strong>{LEVEL_SHORT[lv]}</strong> — {LEVEL_LABELS[lv].split('— ')[1]}</span>
-                </label>
-              ))}
-              <span className="muted" style={{ fontSize: 'var(--fs-sm)' }}>💡 Les verbes irréguliers se répondent toujours à l'écrit.</span>
-            </div>
+            {levelApplies ? (
+              <div className="level-picker" role="radiogroup" aria-label="Niveau de difficulté" data-testid="level-picker">
+                <span className="muted" style={{ fontWeight: 700 }}>
+                  Niveau de difficulté{selectionHasVocab && selectionHasVerbs ? ' (vocabulaire uniquement)' : ' (vocabulaire FR→EN / FR→DE)'} :
+                </span>
+                {DIFFICULTY_LEVELS.map((lv) => (
+                  <label className="check-row" key={lv}>
+                    <input
+                      type="radio"
+                      name="difficulty-level"
+                      data-testid={`level-${lv}`}
+                      checked={level === lv}
+                      onChange={() => setLevel(lv)}
+                    />
+                    <span><strong>{LEVEL_SHORT[lv]}</strong> — {LEVEL_LABELS[lv].split('— ')[1]}</span>
+                  </label>
+                ))}
+                <span className="muted" style={{ fontSize: 'var(--fs-sm)' }}>
+                  💡 {selectionHasVocab && selectionHasVerbs
+                    ? 'Le niveau ne s\'applique qu\'au vocabulaire : les verbes irréguliers se répondent toujours à l\'écrit.'
+                    : 'Les verbes irréguliers se répondent toujours à l\'écrit.'}
+                </span>
+              </div>
+            ) : (
+              <div className="level-picker level-off" role="status" data-testid="level-not-applicable">
+                <span style={{ fontWeight: 700 }}>Niveau de difficulté non applicable</span>
+                <span className="muted" style={{ fontSize: 'var(--fs-sm)' }}>
+                  💡 {selectionOnlyVerbs
+                    ? 'Seules des listes de verbes irréguliers sont sélectionnées : ils se répondent toujours à l\'écrit, le niveau ne s\'applique qu\'au vocabulaire.'
+                    : 'Ce profil ne contient aucun vocabulaire entraînable : les verbes irréguliers se répondent toujours à l\'écrit, le niveau ne s\'applique qu\'au vocabulaire.'}
+                </span>
+              </div>
+            )}
             <div className="btn-row" style={{ marginTop: 'var(--sp-4)' }}>
               <button className="btn" data-testid="start-session" onClick={startSelected} disabled={selected.size === 0}>
                 ▶ Lancer la session

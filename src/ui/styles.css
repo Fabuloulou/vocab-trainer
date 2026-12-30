@@ -598,6 +598,7 @@ tr.row-error td { background: var(--ko-soft); color: var(--ko-ink); }
 }
 .level-picker .check-row { border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); }
 .level-picker .check-row:hover { background: var(--surface); }
+.level-picker.level-off { border-style: dashed; opacity: 0.85; }
 
 /* ---------- Profils ---------- */
 .profile-grid {
